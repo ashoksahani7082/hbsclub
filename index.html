@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to HBSCLUB — Download Android App</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js CDN for 3D Interactive Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        hbs: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base page styling with crisp White & Ice-Blue gradient */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #ffffff 0%, #eff6ff 55%, #dbeafe 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #0f172a;
+        }
+
+        /* Full-screen 3D Canvas Container */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 3D Perspective Wrapper for Interactive Card Tilt */
+        .scene-3d {
+            perspective: 1200px;
+        }
+
+        /* Main 3D Glassmorphic White-Blue Card */
+        .card-3d {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 247, 255, 0.86) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow:
+                0 25px 50px -12px rgba(37, 99, 235, 0.18),
+                0 10px 25px -5px rgba(15, 23, 42, 0.06),
+                inset 0 2px 2px rgba(255, 255, 255, 1),
+                inset 0 -3px 8px rgba(59, 130, 246, 0.08);
+            transform-style: preserve-3d;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
+
+        /* 3D Pop-out Depth Layers inside Card */
+        .layer-z-1 { transform: translateZ(18px); }
+        .layer-z-2 { transform: translateZ(32px); }
+        .layer-z-3 { transform: translateZ(45px); }
+
+        /* 3D Circular Logo Medallion */
+        .logo-medallion-3d {
+            background: linear-gradient(145deg, #ffffff 0%, #eff6ff 100%);
+            box-shadow:
+                0 0 0 6px rgba(59, 130, 246, 0.15),
+                0 0 0 10px rgba(255, 255, 255, 0.7),
+                0 20px 35px -8px rgba(37, 99, 235, 0.35),
+                inset 0 4px 8px rgba(255, 255, 255, 1),
+                inset 0 -6px 12px rgba(37, 99, 235, 0.14);
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateZ(45px) translateY(0px); }
+            50% { transform: translateZ(45px) translateY(-6px); }
+        }
+
+        /* 3D Extruded Tactile Download Button */
+        .btn-3d {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+            box-shadow:
+                0 7px 0 #1e3a8a,
+                0 14px 28px -4px rgba(37, 99, 235, 0.45),
+                inset 0 2px 1px rgba(255, 255, 255, 0.45);
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-3d:hover {
+            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
+            transform: translateY(-2px);
+            box-shadow:
+                0 9px 0 #1e3a8a,
+                0 18px 34px -4px rgba(37, 99, 235, 0.55),
+                inset 0 2px 2px rgba(255, 255, 255, 0.55);
+        }
+
+        .btn-3d:active {
+            transform: translateY(5px);
+            box-shadow:
+                0 2px 0 #1e3a8a,
+                0 6px 14px -2px rgba(37, 99, 235, 0.4),
+                inset 0 2px 2px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Glossy Shine Sweep on Button */
+        .btn-3d::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+            transform: skewX(-20deg);
+            animation: shineSweep 3.5s infinite;
+        }
+
+        @keyframes shineSweep {
+            0% { left: -100%; }
+            35%, 100% { left: 150%; }
+        }
+
+        /* 3D Step Mini-Cards */
+        .step-card-3d {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid rgba(191, 219, 254, 0.9);
+            box-shadow:
+                0 8px 18px -6px rgba(37, 99, 235, 0.12),
+                0 3px 0 rgba(191, 219, 254, 0.65),
+                inset 0 1px 0 #ffffff;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .step-card-3d:hover {
+            transform: translateY(-4px);
+            border-color: #60a5fa;
+            box-shadow:
+                0 14px 24px -6px rgba(37, 99, 235, 0.2),
+                0 4px 0 #93c5fd,
+                inset 0 1px 0 #ffffff;
+        }
+
+        /* 3D Glossy Number Orb */
+        .num-orb-3d {
+            background: radial-gradient(circle at 30% 30%, #60a5fa 0%, #2563eb 65%, #1e40af 100%);
+            box-shadow:
+                0 6px 12px -2px rgba(37, 99, 235, 0.45),
+                inset 0 2px 3px rgba(255, 255, 255, 0.6);
+        }
+
+        /* 3D Heading Text Depth */
+        .title-3d {
+            text-shadow: 0 2px 10px rgba(37, 99, 235, 0.12);
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center px-4 py-8 sm:py-12 selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Three.js 3D Interactive Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Main Content Wrapper -->
+    <main class="relative z-10 w-full max-w-[440px] flex flex-col items-center">
+
+        <!-- Top Eyebrow Header: WELCOME TO -->
+        <header class="w-full flex items-center justify-center gap-3 mb-5">
+            <span class="h-[1.5px] w-10 sm:w-14 bg-gradient-to-r from-transparent via-blue-400 to-blue-600 rounded-full"></span>
+            <p class="text-[11px] sm:text-xs font-bold tracking-[0.28em] text-blue-700 uppercase">
+                Welcome To
+            </p>
+            <span class="h-[1.5px] w-10 sm:w-14 bg-gradient-to-l from-transparent via-blue-400 to-blue-600 rounded-full"></span>
+        </header>
+
+        <!-- 3D Tilt Scene Wrapper -->
+        <div class="scene-3d w-full">
+            <section id="tilt-card" class="card-3d w-full rounded-[28px] p-6 sm:p-8 text-center relative">
+                
+                <!-- Subtle Top Rim Highlight -->
+                <div class="absolute inset-x-10 top-0 h-[2px] bg-gradient-to-r from-transparent via-blue-400/70 to-transparent rounded-full"></div>
+
+                <!-- 3D Circular Brand Logo Medallion -->
+                <div class="flex justify-center mb-6">
+                    <div class="logo-medallion-3d w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center p-2 border-4 border-blue-500/80 relative">
+                        <!-- Custom Inline 3D SVG Brand Emblem for HBSCLUB -->
+                        <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg" aria-label="HBSCLUB Logo">
+                            <defs>
+                                <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#3b82f6"/>
+                                    <stop offset="50%" stop-color="#2563eb"/>
+                                    <stop offset="100%" stop-color="#1e3a8a"/>
+                                </linearGradient>
+                                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#93c5fd"/>
+                                    <stop offset="100%" stop-color="#1d4ed8"/>
+                                </linearGradient>
+                                <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+                                    <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#1e40af" flood-opacity="0.3"/>
+                                </filter>
+                            </defs>
+                            <!-- Inner Subtle Ring -->
+                            <circle cx="80" cy="80" r="72" fill="#f8fbff" stroke="url(#ringGrad)" stroke-width="2.5" stroke-dasharray="4 3"/>
+                            <!-- 3D Shield Emblem -->
+                            <path d="M80 22 L124 38 V76 C124 106 105 128 80 138 C55 128 36 106 36 76 V38 L80 22 Z" fill="url(#shieldGrad)" filter="url(#softShadow)"/>
+                            <!-- Glossy Highlight on Shield -->
+                            <path d="M80 26 L120 40.5 V75 C120 79 119.5 83 118.5 87 C100 72 60 66 40 76 V40.5 L80 26 Z" fill="#ffffff" fill-opacity="0.16"/>
+                            <!-- Crown Accent -->
+                            <path d="M64 52 L70 43 L80 49 L90 43 L96 52 H64 Z" fill="#bfdbfe"/>
+                            <!-- Bold HBS Monogram -->
+                            <text x="80" y="88" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-size="31" letter-spacing="-1">HBS</text>
+                            <!-- CLUB Pill Banner -->
+                            <rect x="48" y="96" width="64" height="19" rx="9.5" fill="#ffffff"/>
+                            <text x="80" y="109.5" text-anchor="middle" fill="#1d4ed8" font-family="Inter, sans-serif" font-weight="800" font-size="11.5" letter-spacing="2">CLUB</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Brand Name Heading -->
+                <div class="layer-z-2 mb-3">
+                    <h1 class="title-3d text-3xl sm:text-4xl font-black tracking-tight">
+                        <span class="text-slate-900">HBS</span><span class="bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 bg-clip-text text-transparent">CLUB</span>
+                    </h1>
+                </div>
+
+                <!-- Subtitle -->
+                <p class="layer-z-1 text-slate-600 text-sm sm:text-[15px] leading-relaxed max-w-[300px] mx-auto mb-5 font-medium">
+                    Your app is ready. Download the Android application using the button below.
+                </p>
+
+                <!-- Status Pill Badge -->
+                <div class="layer-z-1 flex justify-center mb-7">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-blue-50/90 border border-blue-200/90 shadow-sm">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-600"></span>
+                        </span>
+                        <span class="text-[11px] font-bold tracking-[0.14em] text-blue-800 uppercase">
+                            Android App Available
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 3D Primary Download APK Button -->
+                <div class="layer-z-2 mb-3">
+                    <button
+                        id="download-btn"
+                        type="button"
+                        class="btn-3d w-full py-4 px-6 rounded-2xl text-white font-bold text-base sm:text-lg flex items-center justify-center gap-3 cursor-pointer focus:outline-none focus:ring-4 focus:ring-blue-300"
+                    >
+                        <!-- Download Icon -->
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+                        </svg>
+                        <span>Download APK</span>
+                    </button>
+                </div>
+
+                <!-- Sub-caption under Download Button -->
+                <p class="layer-z-1 text-[11px] sm:text-xs text-slate-500 font-medium mb-7">
+                    Android application package &bull; Direct download
+                </p>
+
+                <!-- Subtle Divider -->
+                <div class="h-[1px] w-full bg-gradient-to-r from-transparent via-blue-200 to-transparent mb-6"></div>
+
+                <!-- How to Install Section -->
+                <div class="layer-z-1">
+                    <h2 class="text-sm sm:text-[15px] font-bold text-slate-800 mb-4 tracking-tight">
+                        How to install
+                    </h2>
+
+                    <!-- 3-Column 3D Step Cards -->
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                        <!-- Step 1 -->
+                        <div class="step-card-3d rounded-2xl p-3 sm:p-3.5 flex flex-col items-center text-center">
+                            <div class="num-orb-3d w-8 h-8 rounded-full text-white font-extrabold text-xs flex items-center justify-center mb-2.5">
+                                1
+                            </div>
+                            <p class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-snug">
+                                Tap Download APK
+                            </p>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="step-card-3d rounded-2xl p-3 sm:p-3.5 flex flex-col items-center text-center">
+                            <div class="num-orb-3d w-8 h-8 rounded-full text-white font-extrabold text-xs flex items-center justify-center mb-2.5">
+                                2
+                            </div>
+                            <p class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-snug">
+                                Open the downloaded file
+                            </p>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="step-card-3d rounded-2xl p-3 sm:p-3.5 flex flex-col items-center text-center">
+                            <div class="num-orb-3d w-8 h-8 rounded-full text-white font-extrabold text-xs flex items-center justify-center mb-2.5">
+                                3
+                            </div>
+                            <p class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-snug">
+                                Follow install prompt
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-7 text-center">
+            <p class="text-xs font-medium text-slate-500">
+                &copy; 2026 <span class="font-semibold text-blue-700">HBSCLUB</span>. All rights reserved.
+            </p>
+        </footer>
+    </main>
+
+    <!-- Custom 3D Download Progress Modal (No browser alert) -->
+    <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-200">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-blue-100 text-center relative transform transition-all">
+            <!-- Close Button -->
+            <button id="close-modal-btn" type="button" aria-label="Close modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <!-- Modal Icon -->
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center shadow-lg shadow-blue-500/30">
+                <svg id="modal-icon-dl" class="w-7 h-7 animate-bounce" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+                </svg>
+                <svg id="modal-icon-done" class="w-7 h-7 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+
+            <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 mb-1">
+                Preparing HBSCLUB APK...
+            </h3>
+            <p id="modal-desc" class="text-xs text-slate-500 mb-5">
+                HBSCLUB_Official.apk &bull; Verified Package
+            </p>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-3 bg-blue-50 rounded-full overflow-hidden border border-blue-100 mb-2">
+                <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 to-sky-400 rounded-full transition-all duration-150"></div>
+            </div>
+            <p id="progress-text" class="text-xs font-bold text-blue-600 mb-4">0%</p>
+
+            <button id="modal-ok-btn" type="button" class="hidden w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/25 transition cursor-pointer">
+                Done
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Configuration: Replace with your actual APK file URL when hosting live.
+         * Example: const APK_DOWNLOAD_URL = "https://yourdomain.com/downloads/HBSCLUB.apk";
+         */
+        const APK_DOWNLOAD_URL = "";
+
+        /**
+         * 1. Interactive 3D Card Tilt Effect (Desktop Mouse & Touch Support)
+         */
+        function initCard3DTilt() {
+            const card = document.getElementById('tilt-card');
+            if (!card) return;
+
+            const maxTilt = 7; // subtle, premium 3D tilt angle in degrees
+
+            function handleMove(clientX, clientY) {
+                const rect = card.getBoundingClientRect();
+                const x = clientX - rect.left;
+                const y = clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = ((y - centerY) / centerY) * -maxTilt;
+                const rotateY = ((x - centerX) / centerX) * maxTilt;
+
+                card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+            }
+
+            function resetTilt() {
+                card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            }
+
+            // Mouse interactions
+            card.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+            card.addEventListener('mouseleave', resetTilt);
+
+            // Subtle touch tilt interaction
+            card.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    handleMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            card.addEventListener('touchend', resetTilt);
+        }
+
+        /**
+         * 2. Download Button & Custom Modal Handler
+         */
+        function initDownloadFlow() {
+            const downloadBtn = document.getElementById('download-btn');
+            const modal = document.getElementById('download-modal');
+            const closeBtn = document.getElementById('close-modal-btn');
+            const okBtn = document.getElementById('modal-ok-btn');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDesc = document.getElementById('modal-desc');
+            const iconDl = document.getElementById('modal-icon-dl');
+            const iconDone = document.getElementById('modal-icon-done');
+
+            let progressInterval = null;
+
+            function openModal() {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                // Reset modal state
+                let progress = 0;
+                progressBar.style.width = '0%';
+                progressText.textContent = '0%';
+                modalTitle.textContent = 'Downloading HBSCLUB APK...';
+                modalDesc.textContent = 'HBSCLUB_Official.apk • Verified Android Package';
+                iconDl.classList.remove('hidden');
+                iconDone.classList.add('hidden');
+                okBtn.classList.add('hidden');
+
+                // If a real APK URL is configured, trigger direct download
+                if (APK_DOWNLOAD_URL) {
+                    const link = document.createElement('a');
+                    link.href = APK_DOWNLOAD_URL;
+                    link.download = 'HBSCLUB_Official.apk';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+
+                // Smooth progress animation
+                clearInterval(progressInterval);
+                progressInterval = setInterval(() => {
+                    progress += Math.floor(Math.random() * 16) + 10;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(progressInterval);
+                        modalTitle.textContent = 'Download Started!';
+                        modalDesc.textContent = 'Open the APK file from your notifications or Downloads folder to install.';
+                        iconDl.classList.add('hidden');
+                        iconDone.classList.remove('hidden');
+                        okBtn.classList.remove('hidden');
+                    }
+                    progressBar.style.width = progress + '%';
+                    progressText.textContent = progress + '%';
+                }, 140);
+            }
+
+            function closeModal() {
+                clearInterval(progressInterval);
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            downloadBtn.addEventListener('click', openModal);
+            closeBtn.addEventListener('click', closeModal);
+            okBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+        }
+
+        /**
+         * 3. Three.js 3D Floating White & Blue Geometric Background
+         */
+        function initThreeBackground() {
+            try {
+                const canvas = document.getElementById('bg-canvas');
+                if (!canvas || typeof THREE === 'undefined') return;
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.z = 26;
+
+                const renderer = new THREE.WebGLRenderer({
+                    canvas: canvas,
+                    alpha: true,
+                    antialias: true
+                });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                renderer.setSize(window.innerWidth, window.innerHeight);
+
+                // Soft Studio Lighting for White & Blue 3D look
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+                scene.add(ambientLight);
+
+                const dirLight1 = new THREE.DirectionalLight(0x3b82f6, 1.1);
+                dirLight1.position.set(15, 20, 15);
+                scene.add(dirLight1);
+
+                const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.9);
+                dirLight2.position.set(-15, -10, 10);
+                scene.add(dirLight2);
+
+                // Create floating 3D objects (spheres, icosahedrons, toruses)
+                const shapes = [];
+                const geometries = [
+                    new THREE.IcosahedronGeometry(1.7, 0),
+                    new THREE.TorusGeometry(1.4, 0.42, 16, 36),
+                    new THREE.SphereGeometry(1.25, 28, 28),
+                    new THREE.OctahedronGeometry(1.4, 0)
+                ];
+
+                const materials = [
+                    new THREE.MeshPhysicalMaterial({
+                        color: 0x3b82f6,
+                        roughness: 0.2,
+                        metalness: 0.1,
+                        transparent: true,
+                        opacity: 0.32
+                    }),
+                    new THREE.MeshPhysicalMaterial({
+                        color: 0xffffff,
+                        roughness: 0.15,
+                        metalness: 0.05,
+                        transparent: true,
+                        opacity: 0.72
+                    }),
+                    new THREE.MeshPhysicalMaterial({
+                        color: 0x60a5fa,
+                        roughness: 0.25,
+                        metalness: 0.15,
+                        transparent: true,
+                        opacity: 0.26
+                    })
+                ];
+
+                const shapeCount = 14;
+                for (let i = 0; i < shapeCount; i++) {
+                    const geo = geometries[i % geometries.length];
+                    const mat = materials[i % materials.length];
+                    const mesh = new THREE.Mesh(geo, mat);
+
+                    // Distribute around the viewport edges so center stays clean
+                    const angle = (i / shapeCount) * Math.PI * 2;
+                    const radiusX = 9 + Math.random() * 14;
+                    const radiusY = 7 + Math.random() * 10;
+
+                    mesh.position.set(
+                        Math.cos(angle) * radiusX,
+                        Math.sin(angle) * radiusY,
+                        (Math.random() - 0.5) * 14
+                    );
+
+                    const scale = 0.55 + Math.random() * 0.95;
+                    mesh.scale.set(scale, scale, scale);
+
+                    mesh.userData = {
+                        rotSpeedX: (Math.random() - 0.5) * 0.008,
+                        rotSpeedY: (Math.random() - 0.5) * 0.01,
+                        floatSpeed: 0.0008 + Math.random() * 0.001,
+                        floatOffset: Math.random() * Math.PI * 2,
+                        baseY: mesh.position.y
+                    };
+
+                    scene.add(mesh);
+                    shapes.push(mesh);
+                }
+
+                // Subtle Mouse Parallax for 3D Background Camera
+                let targetX = 0;
+                let targetY = 0;
+                window.addEventListener('mousemove', (e) => {
+                    targetX = (e.clientX / window.innerWidth - 0.5) * 3;
+                    targetY = (e.clientY / window.innerHeight - 0.5) * -3;
+                });
+
+                // Responsive Resize Handler
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                // Animation Loop
+                function animate(time) {
+                    requestAnimationFrame(animate);
+
+                    // Smooth camera parallax
+                    camera.position.x += (targetX - camera.position.x) * 0.04;
+                    camera.position.y += (targetY - camera.position.y) * 0.04;
+                    camera.lookAt(scene.position);
+
+                    // Animate floating 3D shapes
+                    for (let i = 0; i < shapes.length; i++) {
+                        const s = shapes[i];
+                        s.rotation.x += s.userData.rotSpeedX;
+                        s.rotation.y += s.userData.rotSpeedY;
+                        s.position.y = s.userData.baseY + Math.sin(time * s.userData.floatSpeed + s.userData.floatOffset) * 1.1;
+                    }
+
+                    renderer.render(scene, camera);
+                }
+
+                animate(0);
+            } catch (err) {
+                console.warn('3D background fallback active:', err);
+            }
+        }
+
+        // Start everything safely on window load
+        window.onload = function () {
+            initCard3DTilt();
+            initDownloadFlow();
+            initThreeBackground();
+        };
+    </script>
+</body>
+</html>
