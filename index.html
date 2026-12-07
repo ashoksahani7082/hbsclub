@@ -274,17 +274,19 @@
 
                 <!-- 3D Primary Download APK Button -->
                 <div class="layer-z-2 mb-3">
-                    <button
+                    <a
                         id="download-btn"
-                        type="button"
+                        href="./hbsclub.apk"
+                        download="hbsclub.apk"
                         class="btn-3d w-full py-4 px-6 rounded-2xl text-white font-bold text-base sm:text-lg flex items-center justify-center gap-3 cursor-pointer focus:outline-none focus:ring-4 focus:ring-blue-300"
+                        aria-label="Download HBSCLUB APK"
                     >
                         <!-- Download Icon -->
                         <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
                         </svg>
                         <span>Download APK</span>
-                    </button>
+                    </a>
                 </div>
 
                 <!-- Sub-caption under Download Button -->
@@ -432,76 +434,11 @@
         }
 
         /**
-         * 2. Download Button & Custom Modal Handler
+         * 2. APK download is handled directly by the anchor above.
+         * The browser downloads ./hbsclub.apk from this repository.
          */
         function initDownloadFlow() {
-            const downloadBtn = document.getElementById('download-btn');
-            const modal = document.getElementById('download-modal');
-            const closeBtn = document.getElementById('close-modal-btn');
-            const okBtn = document.getElementById('modal-ok-btn');
-            const progressBar = document.getElementById('progress-bar');
-            const progressText = document.getElementById('progress-text');
-            const modalTitle = document.getElementById('modal-title');
-            const modalDesc = document.getElementById('modal-desc');
-            const iconDl = document.getElementById('modal-icon-dl');
-            const iconDone = document.getElementById('modal-icon-done');
-
-            let progressInterval = null;
-
-            function openModal() {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-
-                // Reset modal state
-                let progress = 0;
-                progressBar.style.width = '0%';
-                progressText.textContent = '0%';
-                modalTitle.textContent = 'Downloading HBSCLUB APK...';
-                modalDesc.textContent = 'HBSCLUB_Official.apk • Verified Android Package';
-                iconDl.classList.remove('hidden');
-                iconDone.classList.add('hidden');
-                okBtn.classList.add('hidden');
-
-                // If a real APK URL is configured, trigger direct download
-                if (APK_DOWNLOAD_URL) {
-                    const link = document.createElement('a');
-                    link.href = APK_DOWNLOAD_URL;
-                    link.download = 'HBSCLUB_Official.apk';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                }
-
-                // Smooth progress animation
-                clearInterval(progressInterval);
-                progressInterval = setInterval(() => {
-                    progress += Math.floor(Math.random() * 16) + 10;
-                    if (progress >= 100) {
-                        progress = 100;
-                        clearInterval(progressInterval);
-                        modalTitle.textContent = 'Download Started!';
-                        modalDesc.textContent = 'Open the APK file from your notifications or Downloads folder to install.';
-                        iconDl.classList.add('hidden');
-                        iconDone.classList.remove('hidden');
-                        okBtn.classList.remove('hidden');
-                    }
-                    progressBar.style.width = progress + '%';
-                    progressText.textContent = progress + '%';
-                }, 140);
-            }
-
-            function closeModal() {
-                clearInterval(progressInterval);
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-
-            downloadBtn.addEventListener('click', openModal);
-            closeBtn.addEventListener('click', closeModal);
-            okBtn.addEventListener('click', closeModal);
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) closeModal();
-            });
+            // Native anchor download; no simulated progress or modal.
         }
 
         /**
